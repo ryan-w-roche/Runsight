@@ -140,7 +140,7 @@ class ToolTests(ChatTestCase):
         collection = mongomock.MongoClient().db.runs
         collection.insert_many([{"_id": str(i), "date": f"2026-01-{i + 1:02d}", "pace": 8 + i / 10,
                                  "heartRate": 170 - i, "totalTimeSeconds": 1800} for i in range(20)])
-        with patch("app.services.runs.runs_collection", collection):
+        with patch("app.services.runs.active_runs_collection", return_value=collection):
             result = self.tool("correlate", x="pace", y="heartRate")
         self.assertEqual(result["n"], 20)
         self.assertEqual(result["pearsonR"], -1)

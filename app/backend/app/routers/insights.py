@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from app.models.chat import ChatRequest
@@ -8,13 +8,14 @@ from app.models.health import FatigueRun
 from app.services.chat import AssistantUnavailable, make_client, resolve_provider, stream_chat
 from app.services.chat_tools import AnalysisScope
 from app.services.runs import list_fatigue_runs
+from app.services.viewer import viewer_from
 
 router = APIRouter(prefix="/insights", tags=["insights"])
 
 
 @router.get("/fatigue", response_model=list[FatigueRun])
-def get_fatigue(start: date | None = None, end: date | None = None):
-    return list_fatigue_runs(start, end)
+def get_fatigue(request: Request, start: date | None = None, end: date | None = None):
+    return list_fatigue_runs(start, end, viewer_from(request))
 
 
 @router.post("/chat")
