@@ -19,15 +19,15 @@ def get_fatigue(request: Request, start: date | None = None, end: date | None = 
 
 
 @router.post("/chat")
-def chat(request: ChatRequest, x_vercel_oidc_token: str | None = Header(default=None)):
+def chat(request: Request, chat_request: ChatRequest, x_vercel_oidc_token: str | None = Header(default=None)):
     """Streams newline-delimited JSON events: status, delta (answer text), then done or error."""
     try:
-        scope = AnalysisScope(request.filters)
+        scope = AnalysisScope(chat_request.filters, viewer_from(request))
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     try:
         base_url, key, model = resolve_provider(x_vercel_oidc_token)
     except AssistantUnavailable as error:
         raise HTTPException(status_code=503, detail="The assistant is not configured on this server.") from error
-    return StreamingResponse(stream_chat(request, scope, make_client(base_url, key), model), media_type="application/x-ndjson",
+    return StreamingResponse(stream_chat(chat_request, scope, make_client(base_url, key), model), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
