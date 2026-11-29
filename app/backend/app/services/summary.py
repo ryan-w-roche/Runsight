@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from app.db import runs_collection
+from app.db import active_runs_collection
 from app.services.runs import date_match
 
 
@@ -52,7 +52,7 @@ def run_match(start: date | None, end: date | None, excluded_run_ids: list[str] 
 
 def summarize(start: date | None, end: date | None, excluded_run_ids: list[str] | None = None,
               min_pace: float | None = None, max_pace: float | None = None,
-              attribute_filters: dict | None = None):
+              attribute_filters: dict | None = None, viewer=None):
     match = run_match(start, end, excluded_run_ids, min_pace, max_pace, attribute_filters)
     pipeline = [
         match,
@@ -69,7 +69,7 @@ def summarize(start: date | None, end: date | None, excluded_run_ids: list[str] 
             }
         },
     ]
-    result = next(runs_collection.aggregate(pipeline), None)
+    result = next(active_runs_collection(viewer).aggregate(pipeline), None)
 
     # No runs in the range
     if result is None:
@@ -89,9 +89,9 @@ def previous_period(start: date, end: date):
 
 def dashboard_summary(start: date | None, end: date | None, excluded_run_ids: list[str] | None = None,
                       min_pace: float | None = None, max_pace: float | None = None,
-                      attribute_filters: dict | None = None):
+                      attribute_filters: dict | None = None, viewer=None):
     previous = None
     if start and end and start <= end:
         previous = summarize(*previous_period(start, end), excluded_run_ids=excluded_run_ids,
-                             min_pace=min_pace, max_pace=max_pace, attribute_filters=attribute_filters)
-    return {"current": summarize(start, end, excluded_run_ids, min_pace, max_pace, attribute_filters), "previous": previous}
+                             min_pace=min_pace, max_pace=max_pace, attribute_filters=attribute_filters, viewer=viewer)
+    return {"current": summarize(start, end, excluded_run_ids, min_pace, max_pace, attribute_filters, viewer), "previous": previous}

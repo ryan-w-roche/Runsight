@@ -1,22 +1,23 @@
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from app.models.run import Run
 from app.models.summary import DashboardSummary
 from app.services.runs import list_runs
 from app.services.summary import add_distance_bounds, dashboard_summary, parse_attribute_filters
+from app.services.viewer import viewer_from
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
 
 @router.get("", response_model=list[Run])
-def get_runs(start: date | None = None, end: date | None = None):
-    return list_runs(start, end)
+def get_runs(request: Request, start: date | None = None, end: date | None = None):
+    return list_runs(start, end, viewer_from(request))
 
 
 @router.get("/summary", response_model=DashboardSummary)
-def get_summary(start: date | None = None, end: date | None = None, exclude_id: list[str] | None = Query(default=None),
+def get_summary(request: Request, start: date | None = None, end: date | None = None, exclude_id: list[str] | None = Query(default=None),
                 min_pace: float | None = Query(default=None, gt=0, allow_inf_nan=False),
                 max_pace: float | None = Query(default=None, gt=0, allow_inf_nan=False),
                 distance: str | None = None, elevation: str | None = None, temperature: str | None = None,
@@ -31,4 +32,4 @@ def get_summary(start: date | None = None, end: date | None = None, exclude_id: 
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     add_distance_bounds(attribute_filters, min_distance, max_distance)
-    return dashboard_summary(start, end, exclude_id, min_pace, max_pace, attribute_filters)
+    return dashboard_summary(start, end, exclude_id, min_pace, max_pace, attribute_filters, viewer_from(request))

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db import client
-from app.routers import insights, runs
+from app.routers import imports, insights, runs
 
 app = FastAPI()
 
@@ -14,11 +14,14 @@ app.add_middleware(
     # FRONTEND_ORIGINS is a comma-separated list set on Vercel, e.g. https://runsight.vercel.app
     allow_origins=os.getenv("FRONTEND_ORIGINS", "http://localhost:3000").split(","),
     allow_methods=["GET", "POST"],
-    allow_headers=["*"]
+    allow_headers=["*"],
+    # Lets the browser send this browser's viewer cookie when uploading straight to the backend
+    allow_credentials=True,
 )
 
 app.include_router(runs.router)
 app.include_router(insights.router)
+app.include_router(imports.router)
 
 @app.get("/")
 async def main():

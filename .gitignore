@@ -41,3 +41,6 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 node_modules
+
+# Apple Health export (unzipped): full personal health record, never commit
+data/raw/apple_health_export/
