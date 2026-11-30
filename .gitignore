@@ -44,3 +44,6 @@ node_modules
 
 # Apple Health export (unzipped): full personal health record, never commit
 data/raw/apple_health_export/
+
+# Copied in by the backend Vercel build (app/backend/vercel.json)
+app/backend/pipeline/

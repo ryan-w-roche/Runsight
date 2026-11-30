@@ -10,13 +10,11 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent.parent.parent
-PIPELINE = ROOT / "pipeline"
+BACKEND = Path(__file__).resolve().parent.parent.parent
+# Vercel's build copies pipeline/ into the backend folder (see vercel.json). Locally it sits at the repo root.
+PIPELINE = BACKEND / "pipeline" if (BACKEND / "pipeline").exists() else BACKEND.parent.parent / "pipeline"
 if str(PIPELINE) not in sys.path:
     sys.path.insert(0, str(PIPELINE))
-
-import convert_apple_health  # noqa: E402  (path set above)
-import load_runs  # noqa: E402  (path set above)
 
 
 class NoRunningWorkouts(ValueError):
@@ -44,6 +42,10 @@ def _extract_zip(archive_path, export_dir):
 
 def import_export(upload_path, original_name):
     """Return run documents (same shape as load_runs.parse_run) for a .xml or .zip export."""
+    # Imported here so a missing pipeline only breaks uploads, not the whole API
+    import convert_apple_health
+    import load_runs
+
     with tempfile.TemporaryDirectory() as work:
         work_dir = Path(work)
         export_dir = work_dir / "export"

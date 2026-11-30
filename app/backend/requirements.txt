@@ -3,3 +3,6 @@ fastapi==0.159.1
 pymongo==4.19.0
 python-dotenv==1.2.4
 openai==3.57.0
+python-multipart==0.0.32
+fitdecode==0.11.0
+garmin-fit-sdk==21.222.0
