@@ -71,9 +71,6 @@ export default function IndividualRun({ run }: Props) {
           <p className="mt-2 text-3xl font-semibold text-foreground tabular-nums">
             {formatNumber(run.heartRate)} <span className="text-sm font-normal">bpm average</span>
           </p>
-          <p className="mt-3 border-t border-border pt-3 text-sm leading-6 text-muted">
-            Heart-rate samples and zones are not available for this run yet.
-          </p>
         </section>
 
         <section aria-label="Run conditions" className="rounded-xl border border-border bg-surface p-4">
@@ -88,18 +85,6 @@ export default function IndividualRun({ run }: Props) {
               <dd className="font-semibold tabular-nums">{formatNumber(run.elevationFeet)} ft</dd>
             </div>
           </dl>
-        </section>
-
-        <section aria-label="Run splits" className="rounded-xl border border-border bg-surface p-4">
-          <h3 className="text-base font-semibold">Splits</h3>
-          <p className="mt-2 text-sm leading-6 text-muted">Mile-by-mile split data is not available for this run yet.</p>
-        </section>
-
-        <section aria-label="Run route" className="rounded-xl border border-border bg-surface p-4">
-          <h3 className="text-base font-semibold text-brand">Route</h3>
-          <div className="mt-3 flex min-h-24 items-center justify-center rounded-lg border border-dashed border-border bg-surface p-4">
-            <p className="text-center text-sm leading-6 text-muted">GPS route data is not available for this run yet.</p>
-          </div>
         </section>
       </div>
     </article>

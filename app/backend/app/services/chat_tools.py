@@ -36,8 +36,10 @@ class ToolError(ValueError):
 class AnalysisScope:
     """The runs the user is currently looking at: their date range, exclusions, and filters."""
 
-    def __init__(self, filters: ChatFilters):
+    def __init__(self, filters: ChatFilters, viewer=None):
         self.filters = filters
+        # The browser's own Apple Health import, or None for the demo data
+        self.viewer = viewer
         # Raises ValueError for an unknown range label, which the endpoint reports as 422
         self.attribute_filters = add_distance_bounds(
             parse_attribute_filters(None, filters.elevation, filters.temperature),
@@ -48,7 +50,7 @@ class AnalysisScope:
         first, last = self.dates(start, end)
         match = run_match(first, last, self.filters.excluded_run_ids, self.filters.min_pace,
                           self.filters.max_pace, self.attribute_filters)
-        runs = runs_with_health(first, last, CHAT_FIELDS, match)
+        runs = runs_with_health(first, last, CHAT_FIELDS, match, viewer=self.viewer)
         for run in runs:
             seconds = run.get("totalTimeSeconds")
             run["durationMinutes"] = seconds / 60 if seconds is not None else None
@@ -146,7 +148,8 @@ def evidence(n: int, r: float, low: float | None, high: float | None):
 def summarize_period(scope: AnalysisScope, start: str | None = None, end: str | None = None):
     first, last = scope.dates(start, end)
     f = scope.filters
-    summary = dashboard_summary(first, last, f.excluded_run_ids, f.min_pace, f.max_pace, scope.attribute_filters)
+    summary = dashboard_summary(first, last, f.excluded_run_ids, f.min_pace, f.max_pace, scope.attribute_filters,
+                                scope.viewer)
     for period in summary.values():
         if period:
             period.pop("_id", None)

@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.db import health_collection, runs_collection
+from app.db import active_runs_collection, health_collection
 
 # Fields each endpoint returns (_id is always included)
 RUN_FIELDS = [
@@ -29,7 +29,7 @@ def date_match(start: date | None, end: date | None):
     return {"$match": {"date": date_range} if date_range else {}}
 
 
-def runs_with_health(start: date | None, end: date | None, fields: list[str], match: dict | None = None):
+def runs_with_health(start: date | None, end: date | None, fields: list[str], match: dict | None = None, viewer=None):
     pipeline = [
         match or date_match(start, end),  # a $match stage replaces the plain date filter
         {"$sort": {"date": 1, "_id": 1}},
@@ -52,12 +52,12 @@ def runs_with_health(start: date | None, end: date | None, fields: list[str], ma
         },
         {"$project": {field: 1 for field in fields}},
     ]
-    return list(runs_collection.aggregate(pipeline))
+    return list(active_runs_collection(viewer).aggregate(pipeline))
 
 
-def list_runs(start: date | None, end: date | None):
-    return runs_with_health(start, end, RUN_FIELDS)
+def list_runs(start: date | None, end: date | None, viewer=None):
+    return runs_with_health(start, end, RUN_FIELDS, viewer=viewer)
 
 
-def list_fatigue_runs(start: date | None, end: date | None):
-    return runs_with_health(start, end, FATIGUE_FIELDS)
+def list_fatigue_runs(start: date | None, end: date | None, viewer=None):
+    return runs_with_health(start, end, FATIGUE_FIELDS, viewer=viewer)

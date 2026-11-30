@@ -140,7 +140,7 @@ class ToolTests(ChatTestCase):
         collection = mongomock.MongoClient().db.runs
         collection.insert_many([{"_id": str(i), "date": f"2026-01-{i + 1:02d}", "pace": 8 + i / 10,
                                  "heartRate": 170 - i, "totalTimeSeconds": 1800} for i in range(20)])
-        with patch("app.services.runs.runs_collection", collection):
+        with patch("app.services.runs.active_runs_collection", return_value=collection):
             result = self.tool("correlate", x="pace", y="heartRate")
         self.assertEqual(result["n"], 20)
         self.assertEqual(result["pearsonR"], -1)
@@ -308,6 +308,28 @@ class EndpointTests(ChatTestCase):
             "Access-Control-Request-Headers": "content-type"})
         self.assertEqual(response.status_code, 200)
         self.assertIn("POST", response.headers["access-control-allow-methods"])
+
+
+class ViewerScopeTests(ChatTestCase):
+    """Chat answers from the same data the browser is showing: the demo data, or its own import."""
+
+    def test_scope_reads_the_viewers_import_and_others_see_demo_data(self):
+        from app.db import imported_runs_collection, settings_collection
+
+        viewer = "c" * 32
+        imported = imported_runs_collection(viewer)
+        imported.delete_many({})
+        imported.insert_one(dict(RUNS[0], _id="imported-only"))
+        settings_collection.update_one({"_id": f"runs_source:{viewer}"}, {"$set": {"value": "imported"}}, upsert=True)
+        try:
+            mine = [run["_id"] for run in AnalysisScope(ChatFilters(), viewer).runs()]
+            others = [run["_id"] for run in AnalysisScope(ChatFilters()).runs()]
+            self.assertEqual(mine, ["imported-only"])
+            self.assertNotIn("imported-only", others)
+            self.assertGreater(len(others), 1)
+        finally:
+            imported.delete_many({})
+            settings_collection.delete_many({"_id": f"runs_source:{viewer}"})
 
 
 if __name__ == "__main__":

@@ -192,7 +192,7 @@ class SummaryTests(ApiTestCase):
         cases = [('distance', distances, [(f'{n}–{n + 1}', n, n + 1) for n in range(1, 10)] + [('10+', 10, None)]),
                  ('elevation', elevations, [(f'{n}–{n + 100}', n, n + 100) for n in range(0, 500, 100)] + [('500+', 500, None)]),
                  ('temperature', temperatures, [('<30', None, 30)] + [(f'{n}–{n + 10}', n, n + 10) for n in range(30, 90, 10)] + [('90+', 90, None)])]
-        with patch('app.services.summary.runs_collection', collection):
+        with patch('app.services.summary.active_runs_collection', return_value=collection):
             for field, values, options in cases:
                 for option, minimum, maximum in options:
                     with self.subTest(field=field, option=option):

@@ -36,6 +36,11 @@ const links = [
       <path d="M9 18h6 M10 21h4 M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7v1H9z" />
     ),
   },
+  {
+    label: "Import",
+    href: "/import",
+    icon: <path d="M12 3v12 M7 8l5-5 5 5 M4 15v4h16v-4" />,
+  },
 ];
 
 export default function Sidebar(){
