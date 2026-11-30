@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "mkdir -p pipeline && cp ../../pipeline/convert_apple_health.py ../../pipeline/load_runs.py ../../pipeline/excluded_runs.json pipeline/"
+}
